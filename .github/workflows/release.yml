@@ -53,17 +53,29 @@ jobs:
           security list-keychain -d user -s $KEYCHAIN_PATH
 
       - name: Build app
+        env:
+          TEAM_ID: ${{ secrets.TEAM_ID }}
         run: |
+          if [[ -z "$TEAM_ID" ]]; then
+            echo "::error::TEAM_ID repository secret is not configured."
+            exit 1
+          fi
+
+          EXPORT_OPTIONS_PATH=$RUNNER_TEMP/ExportOptions.plist
+          cp "kimino/ExportOptions.plist" "$EXPORT_OPTIONS_PATH"
+          /usr/libexec/PlistBuddy -c "Add :teamID string $TEAM_ID" "$EXPORT_OPTIONS_PATH"
+
           xcodebuild \
             archive \
             -project "kimino.xcodeproj/" \
             -scheme "kimino" \
             -destination "generic/platform=macOS" \
-            -archivePath "dist/kimino.xcarchive"
+            -archivePath "dist/kimino.xcarchive" \
+            DEVELOPMENT_TEAM="$TEAM_ID"
           xcodebuild \
             -exportArchive \
             -archivePath "dist/kimino.xcarchive" \
-            -exportOptionsPlist "kimino/ExportOptions.plist" \
+            -exportOptionsPlist "$EXPORT_OPTIONS_PATH" \
             -exportPath dist/ \
             -allowProvisioningUpdates
 
