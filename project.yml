@@ -1,0 +1,73 @@
+name: kimino
+options:
+  bundleIdPrefix: moe.uwucocoa
+  deploymentTarget:
+    macOS: "13.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    CLANG_ENABLE_MODULES: YES
+    COMBINE_HIDPI_IMAGES: YES
+    DEAD_CODE_STRIPPING: YES
+    ENABLE_HARDENED_RUNTIME: YES
+    SWIFT_VERSION: "6.0"
+
+packages:
+  FlowingDayUI:
+    path: ../flowing-day-ui
+
+targets:
+  kimino:
+    type: application
+    platform: macOS
+    sources:
+      - path: kimino
+        excludes:
+          - ExportOptions.plist
+          - Info.plist
+          - kimino.entitlements
+    configFiles:
+      Debug: Config/Signing.xcconfig
+      Release: Config/Signing.xcconfig
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: moe.uwucocoa.kimino
+        PRODUCT_NAME: kimino
+        MARKETING_VERSION: "2.0.0"
+        CURRENT_PROJECT_VERSION: "1"
+        INFOPLIST_FILE: kimino/Info.plist
+        CODE_SIGN_ENTITLEMENTS: kimino/kimino.entitlements
+        SWIFT_OBJC_BRIDGING_HEADER: $(SRCROOT)/kimino/kimino-Bridging-Header.h
+        HEADER_SEARCH_PATHS:
+          - $(SRCROOT)/kimino
+    dependencies:
+      - package: FlowingDayUI
+        product: FlowingDaySettings
+
+  KiminoTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - KiminoTests
+    configFiles:
+      Debug: Config/Signing.xcconfig
+      Release: Config/Signing.xcconfig
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: moe.uwucocoa.kimino.tests
+        GENERATE_INFOPLIST_FILE: YES
+    dependencies:
+      - target: kimino
+
+schemes:
+  kimino:
+    build:
+      targets:
+        kimino: all
+        KiminoTests: [test]
+    test:
+      targets:
+        - KiminoTests
+    run:
+      config: Debug

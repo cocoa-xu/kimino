@@ -1,156 +1,267 @@
-//
-//  KiminoSettingsWindow.swift
-//  kimino
-//
-//  Created by Cocoa on 19/12/2019.
-//  Copyright © 2019 Cocoa. All rights reserved.
-//
+import AppKit
+import FlowingDaySettings
+import SwiftUI
 
-import Cocoa
+struct ClockDraft: Identifiable {
+  let id: UUID
+  var timezone: String
+  var color: Color
 
-class KiminoSettingsWindow: NSWindow {
-    override init(contentRect: NSRect, styleMask style: NSWindow.StyleMask, backing backingStoreType: NSWindow.BackingStoreType, defer flag: Bool) {
-        super.init(contentRect: contentRect, styleMask: style, backing: backingStoreType, defer: flag)
-    }
+  init(id: UUID = UUID(), timezone: String, color: Color) {
+    self.id = id
+    self.timezone = timezone
+    self.color = color
+  }
+
+  init(clock: Clock) {
+    self.init(timezone: clock.timezone, color: Color(nsColor: clock.color))
+  }
+
+  func makeClock() -> Clock {
+    Clock(timezone: timezone, color: NSColor(color))!
+  }
 }
 
-class KiminoSettingsView: NSViewController, NSTableViewDelegate, NSTableViewDataSource {
-    @IBOutlet weak var clockTable: NSTableView!
-    @IBOutlet weak var clockFontColor: NSColorWell!
-    @IBOutlet weak var timeZoneMenu: NSPopUpButton!
-    
-    private var clocks: Array<Clock>!
-    
-    required init?(coder: NSCoder) {
-        self.clocks = []
-        super.init(coder: coder)
-    }
-    
-    override func viewDidLoad() {
-        self.clockTable.delegate = self
-        self.clockTable.dataSource = self
-        self.clockTable.action = #selector(KiminoSettingsView.clickedOnRow)
-        self.clockFontColor.action = #selector(KiminoSettingsView.changeColor)
-        self.timeZoneMenu.action = #selector(KiminoSettingsView.changeTimeZone)
-        setupTimezoneMenus()
-    }
-    
-    override func viewDidAppear() {
-        // `-[KiminoSettingsView viewDidAppear]` will be invoked
-        // only when its window once got closed and now opened
-        
-        // so we reload all clocks from AppDelegate
-        reloadClocks()
-    }
-    
-    /// Clicked on row
-    /// - Parameter sender: table view
-    @objc func clickedOnRow(sender: NSTableView) {
-        if sender.selectedRow < self.clocks.count && sender.selectedRow >= 0 {
-            let clock = self.clocks[sender.selectedRow]
-            self.setMenus(baseOn: clock)
-        } else {
-            sender.deselectRow(sender.selectedRow)
-        }
-    }
-    
-    /// Listen for color changes
-    /// - Parameter sender: color well button
-    @objc func changeColor(sender: Any) {
-        if self.clockTable.selectedRow < self.clocks.count && self.clockTable.selectedRow >= 0 {
-            self.clocks[self.clockTable.selectedRow].color = self.clockFontColor.color
-        }
-    }
-    
-    /// Listen for time zone changes
-    /// - Parameter sender: timezone pop up menu
-    @objc func changeTimeZone(sender: Any) {
-        if self.clockTable.selectedRow < self.clocks.count && self.clockTable.selectedRow >= 0 {
-            if let timezone = self.timeZoneMenu.titleOfSelectedItem {
-                self.clocks[self.clockTable.selectedRow].timezone = timezone
+@MainActor
+final class KiminoSettingsModel: ObservableObject {
+  @Published var clocks: [ClockDraft] = []
+  @Published var selectedClockID: ClockDraft.ID?
+
+  func reload(from clocks: [Clock]) {
+    self.clocks = clocks.map(ClockDraft.init)
+    selectedClockID = self.clocks.first?.id
+  }
+
+  func addClock() {
+    let clock = ClockDraft(
+      timezone: "Europe/London",
+      color: Color(red: 0.946, green: 0.829, blue: 0.243)
+    )
+    clocks.append(clock)
+    selectedClockID = clock.id
+  }
+
+  func removeSelectedClock() {
+    guard clocks.count > 1, let selectedClockID,
+      let index = clocks.firstIndex(where: { $0.id == selectedClockID })
+    else { return }
+
+    clocks.remove(at: index)
+    self.selectedClockID = clocks[min(index, clocks.count - 1)].id
+  }
+
+  var savedClocks: [Clock] {
+    clocks.map { $0.makeClock() }
+  }
+}
+
+@MainActor
+final class KiminoSettingsWindowController {
+  private let model: KiminoSettingsModel
+  private let presenter: SettingsWindowPresenter<KiminoSettingsView>
+
+  init(onSave: @escaping @MainActor ([Clock]) -> Void) {
+    let model = KiminoSettingsModel()
+    self.model = model
+    presenter = SettingsWindowPresenter(
+      configuration: SettingsWindowConfiguration(
+        size: CGSize(width: 880, height: 620),
+        minimumSize: CGSize(width: 800, height: 560)
+      ),
+      rootView: KiminoSettingsView(model: model, onSave: onSave),
+      onShow: {
+        model.reload(from: AppDelegate.loadClocks())
+      }
+    )
+  }
+
+  func show() {
+    presenter.show()
+  }
+}
+
+private enum KiminoSettingsPage: Hashable {
+  case clocks
+}
+
+struct KiminoSettingsView: View {
+  @Environment(\.settingsWindowActions) private var windowActions
+  @ObservedObject var model: KiminoSettingsModel
+  @State private var selection = KiminoSettingsPage.clocks
+  let onSave: @MainActor ([Clock]) -> Void
+
+  private let timezones = TimeZone.knownTimeZoneIdentifiers.map {
+    SettingsPopupOption($0, label: $0)
+  }
+
+  var body: some View {
+    SettingsView(
+      selection: $selection,
+      configuration: SettingsViewConfiguration(
+        applicationName: "Kimino",
+        settingsTitle: "Settings",
+        applicationIcon: NSApp.applicationIconImage,
+        defaultAccent: kiminoAccent
+      ),
+      groups: [
+        SettingsPageGroup(
+          id: "primary",
+          pages: [
+            SettingsPage(
+              id: KiminoSettingsPage.clocks,
+              title: "Clocks",
+              subtitle: "Time zones and display colors",
+              icon: .system("clock")
+            ) {
+              clocksPane
             }
+          ]
+        )
+      ]
+    )
+  }
+
+  private var kiminoAccent: SettingsAccent {
+    SettingsAccent(
+      fill: SettingsPalette.dynamic(light: 0xCC3678, dark: 0xE47AA8),
+      foreground: SettingsPalette.dynamic(light: 0x9E285B, dark: 0xF09CBD)
+    )
+  }
+
+  private var selectedClockIndex: Int? {
+    guard let selectedClockID = model.selectedClockID else { return nil }
+    return model.clocks.firstIndex { $0.id == selectedClockID }
+  }
+
+  private var clocksPane: some View {
+    SettingsPaneStack {
+      SettingsSection(
+        "Clocks",
+        footer: "Select a clock to change its time zone and display color."
+      ) {
+        ClockList(model: model)
+      }
+
+      if let selectedClockIndex {
+        SettingsSection("Selected Clock") {
+          SettingsSearchPickerRow(
+            symbol: "globe",
+            title: "Time Zone",
+            caption: "Search by region or city.",
+            maximumVisibleOptions: 7,
+            selection: $model.clocks[selectedClockIndex].timezone,
+            options: timezones
+          )
+          SettingsRowSeparator()
+          SettingsColorPickerRow(
+            symbol: "paintpalette",
+            title: "Text Color",
+            caption: "Used for the clock digits.",
+            selection: $model.clocks[selectedClockIndex].color
+          )
+          SettingsRowSeparator()
+          SettingsRow(symbol: "eye", title: "Preview") {
+            Text("12:34")
+              .font(.system(size: 22, weight: .medium, design: .monospaced))
+              .foregroundStyle(model.clocks[selectedClockIndex].color)
+              .padding(.horizontal, 14)
+              .padding(.vertical, 7)
+              .background(Color.black.opacity(0.92), in: RoundedRectangle(cornerRadius: 8))
+          }
         }
-    }
-    
-    /// Set corresponding menus
-    /// - Parameter clock: An instance of Clock
-    func setMenus(baseOn clock: Clock) {
-        // set color
-        self.clockFontColor.color = clock.color
-        self.timeZoneMenu.setTitle(clock.timezone)
-    }
-    
-    /// Reload clock table
-    func reloadClocks(fromAppDelegate reload: Bool = true) {
-        if reload {
-            self.clocks = AppDelegate.loadClocks()
+      }
+
+      HStack(spacing: 9) {
+        Spacer()
+        Button("Cancel") {
+          windowActions.dismiss()
         }
-        
-        self.clockTable.reloadData()
-        
-        if self.clocks.count >= 1 {
-            self.setMenus(baseOn: self.clocks[0])
+        .buttonStyle(SettingsSoftButtonStyle())
+
+        Button("Save Changes") {
+          onSave(model.savedClocks)
+          windowActions.dismiss()
         }
+        .buttonStyle(SettingsSoftButtonStyle(isProminent: true))
+      }
     }
-    
-    /// Setup timezone pop up menus
-    func setupTimezoneMenus() {
-        self.timeZoneMenu.removeAllItems()
-        self.timeZoneMenu.addItems(withTitles: TimeZone.knownTimeZoneIdentifiers)
-    }
-    
-    /// Number of rows in clock table
-    /// - Parameter tableView: tableView
-    func numberOfRows(in tableView: NSTableView) -> Int {
-        return self.clocks.count;
-    }
-    
-    /// Return corrresponding row cell
-    /// - Parameters:
-    ///   - tableView: which table view is asking for data
-    ///   - tableColumn: which column it acquires
-    ///   - row: which row it wants
-    func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
-        // since we only have one table view here
-        // so we just skip some checks
-        let clock = self.clocks[row]
-        let cell = tableView.makeView(withIdentifier: tableColumn!.identifier, owner: self) as? NSTableCellView
-        cell?.textField?.stringValue = clock.timezone
-        return cell
-    }
-    
-    /// Add new clock
-    /// - Parameter sender: Add button
-    @IBAction func add(sender: Any) {
-        self.clocks.append(Clock.init(timezone: "Europe/London", color: NSColor(red: 0.946, green: 0.829, blue: 0.243, alpha: 1))!)
-        reloadClocks(fromAppDelegate: false)
-    }
-    
-    /// Remove a clock in the table
-    /// - Parameter sender: remove button
-    @IBAction func remove(sender: Any) {
-        if self.clockTable.selectedRow < self.clocks.count && self.clockTable.selectedRow >= 0 {
-            if self.clocks.count > 1 {
-                self.clocks.remove(at: self.clockTable.selectedRow)
-                reloadClocks(fromAppDelegate: false)
-            }
+  }
+}
+
+private struct ClockList: View {
+  @ObservedObject var model: KiminoSettingsModel
+
+  var body: some View {
+    VStack(spacing: 0) {
+      ForEach(Array(model.clocks.enumerated()), id: \.element.id) { index, clock in
+        if index > 0 {
+          SettingsRowSeparator()
         }
+        ClockListRow(
+          clock: clock,
+          isSelected: clock.id == model.selectedClockID
+        ) {
+          model.selectedClockID = clock.id
+        }
+      }
+
+      SettingsRowSeparator()
+      HStack(spacing: 8) {
+        Button {
+          model.addClock()
+        } label: {
+          Label("Add Clock", systemImage: "plus")
+        }
+        .buttonStyle(SettingsSoftButtonStyle())
+
+        Button {
+          model.removeSelectedClock()
+        } label: {
+          Label("Remove", systemImage: "minus")
+        }
+        .buttonStyle(SettingsSoftButtonStyle())
+        .disabled(model.clocks.count <= 1)
+
+        Spacer()
+      }
+      .padding(.horizontal, 18)
+      .padding(.vertical, 10)
     }
-    
-    /// Confirm all changes
-    /// - Parameter sender: OK button
-    @IBAction func confirm(sender: Any) {
-        AppDelegate.saveClocks(clocks: self.clocks)
-        let appDelegate = NSApp.delegate! as! AppDelegate
-        appDelegate.showAllClocks()
-        
-        self.view.window!.close()
+  }
+}
+
+private struct ClockListRow: View {
+  @Environment(\.settingsAccent) private var accent
+  @Environment(\.settingsTypography) private var typography
+  let clock: ClockDraft
+  let isSelected: Bool
+  let action: () -> Void
+
+  var body: some View {
+    Button(action: action) {
+      HStack(spacing: 12) {
+        Circle()
+          .fill(clock.color)
+          .frame(width: 18, height: 18)
+          .overlay {
+            Circle().strokeBorder(SettingsPalette.edge)
+          }
+        Text(clock.timezone)
+          .font(typography.rowTitle.font)
+          .foregroundStyle(isSelected ? accent.foreground : SettingsPalette.ink)
+          .lineLimit(1)
+        Spacer()
+        if isSelected {
+          Image(systemName: "checkmark")
+            .font(.system(size: 10, weight: .bold))
+            .foregroundStyle(accent.foreground)
+        }
+      }
+      .padding(.horizontal, 18)
+      .frame(minHeight: 44)
+      .background(isSelected ? accent.wash : Color.clear)
+      .contentShape(Rectangle())
     }
-    
-    
-    /// Cancel all changes
-    /// - Parameter sender: cancel button
-    @IBAction func cancel(sender: Any) {
-        self.view.window!.close()
-    }
+    .buttonStyle(.plain)
+  }
 }

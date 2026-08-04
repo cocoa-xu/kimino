@@ -8,7 +8,8 @@
 
 import Cocoa
 
-@NSApplicationMain
+@main
+@MainActor
 class AppDelegate: NSObject, NSApplicationDelegate {
     var keepFrontMenuItem: NSMenuItem!
     var statusBarItem: NSStatusItem!
@@ -16,12 +17,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     var isFloating: Bool!
     var clocks: Array<Clock>!
     var clockUpdateTimer: Timer!
-    let settingsWindow: NSWindowController = {
-        // lazy prepare and display the second clock window, London
-        let storyboard = NSStoryboard(name: "Main", bundle: nil)
-        let settingsWindow = storyboard.instantiateController(withIdentifier: "KiminoSettings") as! NSWindowController
-        return settingsWindow
-    }()
+    private lazy var settingsWindow = KiminoSettingsWindowController { [weak self] clocks in
+        AppDelegate.saveClocks(clocks: clocks)
+        self?.showAllClocks()
+    }
     var statusBarIcon: StatusBarIcon
 
     required override init() {
@@ -57,8 +56,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     
     /// Show settings window in front
     @objc func showSettings() {
-        settingsWindow.showWindow(self)
-        settingsWindow.window?.orderFrontRegardless()
+        settingsWindow.show()
     }
     
     /// Quit this application
@@ -87,7 +85,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     /// Archive clock model into property list compatible data
     /// - Parameter clocks: An array of instances of Clock
     public static func archiveClocks(clocks: Array<Clock>) -> Array<Data> {
-        return clocks.map { (clock) -> Data in NSKeyedArchiver.archivedData(withRootObject: clock) }
+        clocks.compactMap {
+            try? NSKeyedArchiver.archivedData(withRootObject: $0, requiringSecureCoding: true)
+        }
     }
     
     /// Load saved clocks from ser defaults
@@ -102,13 +102,13 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             UserDefaults.standard.setValue(AppDelegate.archiveClocks(clocks: defaultClocks), forKey: "clocks")
             return defaultClocks
         } else {
-            var validClocks: Array<Clock> = Array.init()
-            for maybeClock in clocks! {
-                if let clockData = maybeClock as? Data {
-                    if let clock = NSKeyedUnarchiver.unarchiveObject(with: clockData) as? Clock {
-                        validClocks.append(clock)
-                    }
-                }
+            let validClocks = clocks!.compactMap { maybeClock -> Clock? in
+                guard let data = maybeClock as? Data,
+                      let unarchiver = try? NSKeyedUnarchiver(forReadingFrom: data)
+                else { return nil }
+                unarchiver.requiresSecureCoding = false
+                defer { unarchiver.finishDecoding() }
+                return unarchiver.decodeObject(of: Clock.self, forKey: NSKeyedArchiveRootObjectKey)
             }
             return validClocks
         }
@@ -149,16 +149,22 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
         
         // update every second
-        self.clockUpdateTimer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { timer in
-            self.clockWindowController.forEach({ window in
-                let view = window.contentViewController?.view as! KiminoView
-                view.update()
-            })
-            let localTime = Date().localTime()
-            let hour = UInt8(localTime[0])!
-            let minute = UInt8(localTime[1])!
-            self.statusBarIcon.updateImage(hour, minute)
+        self.clockUpdateTimer = Timer.scheduledTimer(timeInterval: 1.0,
+                                                     target: self,
+                                                     selector: #selector(updateClocks),
+                                                     userInfo: nil,
+                                                     repeats: true)
+    }
+
+    @objc private func updateClocks() {
+        self.clockWindowController.forEach { window in
+            let view = window.contentViewController?.view as! KiminoView
+            view.update()
         }
+        let localTime = Date().localTime()
+        let hour = UInt8(localTime[0])!
+        let minute = UInt8(localTime[1])!
+        self.statusBarIcon.updateImage(hour, minute)
     }
     
     /// Setup after application finishing launching

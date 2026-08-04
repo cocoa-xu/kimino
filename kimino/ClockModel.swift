@@ -1,67 +1,48 @@
-//
-//  ClockModel.swift
-//  kimino
-//
-//  Created by Cocoa on 19/12/2019.
-//  Copyright © 2019 Cocoa. All rights reserved.
-//
-
+import AppKit
 import Foundation
-import Cocoa
 
-class Clock : NSObject, NSCoding {
+final class Clock: NSObject, NSSecureCoding {
+    static let supportsSecureCoding = true
+
     var timezone: String
     var color: NSColor
-    
-    struct PropertyKey {
+
+    private enum PropertyKey {
         static let timezone = "timezone"
         static let color = "color"
     }
-    
-    /// init Clock with timezone and its clock color
-    /// - Parameters:
-    ///   - timezone: which timezone it should display
-    ///   - color: its font color
+
     init?(timezone: String, color: NSColor) {
-        // timezone should not be an empty string
-        guard !timezone.isEmpty else {
-            return nil
-        }
-        
+        guard !timezone.isEmpty else { return nil }
         self.timezone = timezone
         self.color = color
         super.init()
     }
-    
-    /// NSCoding - encoding
-    /// - Parameter coder: encoder
-    func encode(with coder: NSCoder) {
-        // encode `timezone`
-        coder.encode(timezone, forKey: PropertyKey.timezone)
-        // encode `color`
-        coder.encode(NSKeyedArchiver.archivedData(withRootObject: color), forKey: PropertyKey.color)
-    }
-    
-    /// NSCoding - decoding
-    /// - Parameter coder: decoder
-    required convenience init?(coder: NSCoder) {
-        // decode from coder
-        // timesone should be a String
-        guard let timezone = coder.decodeObject(forKey: PropertyKey.timezone) as? String else {
-            return nil
-        }
-        
-        // there should be color data
-        guard let colorData = coder.decodeObject(forKey: PropertyKey.color) as? Data else {
-            return nil
-        }
-        
-        // and the data can be decoded into NSColor
-        guard let color = NSKeyedUnarchiver.unarchiveObject(with: colorData) as? NSColor else {
-            return nil
-        }
 
-        // try to init Clock
+    func encode(with coder: NSCoder) {
+        coder.encode(timezone, forKey: PropertyKey.timezone)
+        coder.encode(color, forKey: PropertyKey.color)
+    }
+
+    required convenience init?(coder: NSCoder) {
+        guard
+            let timezone = coder.decodeObject(of: NSString.self, forKey: PropertyKey.timezone) as String?,
+            let color = Self.decodeColor(from: coder)
+        else { return nil }
+
         self.init(timezone: timezone, color: color)
+    }
+
+    private static func decodeColor(from coder: NSCoder) -> NSColor? {
+        if let color = coder.decodeObject(of: NSColor.self, forKey: PropertyKey.color) {
+            return color
+        }
+        guard let data = coder.decodeObject(of: NSData.self, forKey: PropertyKey.color) as Data?
+        else { return nil }
+
+        guard let unarchiver = try? NSKeyedUnarchiver(forReadingFrom: data) else { return nil }
+        unarchiver.requiresSecureCoding = false
+        defer { unarchiver.finishDecoding() }
+        return unarchiver.decodeObject(of: NSColor.self, forKey: NSKeyedArchiveRootObjectKey)
     }
 }

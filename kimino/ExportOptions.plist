@@ -10,10 +10,7 @@
     <string>automatic</string>
     <key>stripSwiftSymbols</key>
     <true/>
-    <key>teamID</key>
-    <string>V2WV7J99MS</string>
     <key>thinning</key>
     <string>&lt;none&gt;</string>
   </dict>
 </plist>
-
