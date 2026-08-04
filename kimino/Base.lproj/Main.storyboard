@@ -686,11 +686,11 @@
             <objects>
                 <windowController storyboardIdentifier="KiminoTime" id="B8D-0N-5wS" sceneMemberID="viewController">
                     <window key="window" title="Window" allowsToolTipsWhenApplicationIsInactive="NO" autorecalculatesKeyViewLoop="NO" releasedWhenClosed="NO" visibleAtLaunch="NO" animationBehavior="default" id="IQv-IB-iLA" customClass="KiminoWindow" customModule="kimino" customModuleProvider="target">
-                        <windowStyleMask key="styleMask" closable="YES" miniaturizable="YES"/>
+                        <windowStyleMask key="styleMask" closable="YES" miniaturizable="YES" resizable="YES"/>
                         <windowPositionMask key="initialPositionMask" leftStrut="YES" rightStrut="YES" topStrut="YES" bottomStrut="YES"/>
                         <rect key="contentRect" x="2380" y="955" width="218" height="71"/>
                         <rect key="screenRect" x="0.0" y="0.0" width="2560" height="1057"/>
-                        <value key="minSize" type="size" width="218" height="71"/>
+                        <value key="minSize" type="size" width="43.6" height="14.2"/>
                         <value key="maxSize" type="size" width="218" height="71"/>
                         <connections>
                             <outlet property="delegate" destination="B8D-0N-5wS" id="98r-iN-zZc"/>

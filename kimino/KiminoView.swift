@@ -12,6 +12,11 @@ class KiminoView: NSView {
     var clock: Clock!
     @IBOutlet weak var ledTextLabel: LEDTextLabel!
 
+    override func setFrameSize(_ newSize: NSSize) {
+        super.setFrameSize(newSize)
+        setBoundsSize(KiminoWindow.maximumContentSize)
+    }
+
     /// redraw
     func update() {
         // digits on the clock

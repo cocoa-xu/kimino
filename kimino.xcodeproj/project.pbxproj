@@ -20,6 +20,7 @@
 		E65896F6DB187D81E638C9D0 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 0A63FFB410580D760E65EB41 /* Assets.xcassets */; };
 		ED69D7A69D9ADA856CA9723A /* NSBezierPathExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0DBF69615D8C31F1FE74693A /* NSBezierPathExtension.swift */; };
 		EDC7208E0E04376E7038BAB5 /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 1D5776A058A68D82DCF0B4E7 /* Main.storyboard */; };
+		F1DD86CC1047933BD30D91E4 /* KiminoWindowTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFEE463770C7C4442171CB00 /* KiminoWindowTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -51,6 +52,7 @@
 		C7C360508615CF9337875CF2 /* kimino-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "kimino-Bridging-Header.h"; sourceTree = "<group>"; };
 		CB4FD32E8FF82E0A669198BD /* LEDTextLabel.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = LEDTextLabel.m; sourceTree = "<group>"; };
 		D3C4C3F0C1483CFD70080F36 /* KiminoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KiminoView.swift; sourceTree = "<group>"; };
+		FFEE463770C7C4442171CB00 /* KiminoWindowTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KiminoWindowTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -117,6 +119,7 @@
 			isa = PBXGroup;
 			children = (
 				4432262182A0EEE7B71F386F /* KiminoSettingsModelTests.swift */,
+				FFEE463770C7C4442171CB00 /* KiminoWindowTests.swift */,
 			);
 			path = KiminoTests;
 			sourceTree = "<group>";
@@ -236,6 +239,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				7F9B2DDC09840755B801E641 /* KiminoSettingsModelTests.swift in Sources */,
+				F1DD86CC1047933BD30D91E4 /* KiminoWindowTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
