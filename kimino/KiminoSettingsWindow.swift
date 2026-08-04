@@ -146,7 +146,7 @@ struct KiminoSettingsView: View {
               id: KiminoSettingsPage.about,
               title: "About",
               subtitle: "Version, credits, and licenses",
-              icon: .application
+              icon: .system("info.circle")
             ) {
               KiminoAboutPane(versionText: Self.versionText)
             },
@@ -272,7 +272,6 @@ private struct KiminoAboutPane: View {
 
       SettingsSection("Acknowledgements") {
         SettingsLinkRow(
-          symbol: "slider.horizontal.3",
           title: "FlowingDayUI",
           caption: "Reusable settings interface · Apache 2.0",
           buttonTitle: "GitHub",
@@ -281,7 +280,6 @@ private struct KiminoAboutPane: View {
         )
         SettingsRowSeparator(isIndented: true)
         SettingsLinkRow(
-          symbol: "textformat.123",
           title: "LEDTextLabel",
           caption: "LED clock text rendering · Apache 2.0",
           buttonTitle: "GitHub",
