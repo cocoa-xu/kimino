@@ -6,6 +6,7 @@ import XCTest
 @MainActor
 final class KiminoSettingsModelTests: XCTestCase {
   func testSettingsAppearanceMapsToColorSchemes() {
+    XCTAssertEqual(KiminoSettingsAppearance.default, .dark)
     XCTAssertNil(KiminoSettingsAppearance.system.colorScheme)
     XCTAssertEqual(KiminoSettingsAppearance.light.colorScheme, .light)
     XCTAssertEqual(KiminoSettingsAppearance.dark.colorScheme, .dark)

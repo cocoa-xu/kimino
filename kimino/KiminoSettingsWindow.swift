@@ -91,6 +91,8 @@ enum KiminoSettingsAppearance: String {
   case light
   case dark
 
+  static let `default`: Self = .dark
+
   var colorScheme: ColorScheme? {
     switch self {
     case .system: nil
@@ -104,7 +106,7 @@ struct KiminoSettingsView: View {
   @Environment(\.settingsWindowActions) private var windowActions
   @ObservedObject var model: KiminoSettingsModel
   @State private var selection = KiminoSettingsPage.general
-  @AppStorage("settingsAppearance") private var appearance = KiminoSettingsAppearance.system
+  @AppStorage("settingsAppearance") private var appearance = KiminoSettingsAppearance.default
   let onSave: @MainActor ([Clock]) -> Void
 
   private let timezones = TimeZone.knownTimeZoneIdentifiers.map {
