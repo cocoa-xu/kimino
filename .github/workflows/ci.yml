@@ -2,9 +2,21 @@ name: CI
 
 on:
   push:
+    paths-ignore:
+      - 'assets/**'
+      - '**/*.md'
+      - 'LICENSE'
+      - '.gitignore'
+      - '.kimino-signing.example.xcconfig'
   pull_request:
     branches:
       - main
+    paths-ignore:
+      - 'assets/**'
+      - '**/*.md'
+      - 'LICENSE'
+      - '.gitignore'
+      - '.kimino-signing.example.xcconfig'
 
 permissions:
   contents: read
