@@ -39,7 +39,6 @@
 		157FC894887F512102F3E83D /* KiminoTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = KiminoTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		2B91D6E09A49F95E2A54A973 /* StatusBarIcon.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusBarIcon.swift; sourceTree = "<group>"; };
 		2FDC2024DF8BBC0D2EBFD61E /* LEDDigitView.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = LEDDigitView.h; sourceTree = "<group>"; };
-		317280634206E59681D8F334 /* flowing-day-ui */ = {isa = PBXFileReference; lastKnownFileType = folder; name = "flowing-day-ui"; path = "../flowing-day-ui"; sourceTree = SOURCE_ROOT; };
 		33C7B7365DFD4B98AA51FE8A /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		362A8A0FD2B8948B6ECF8FC6 /* LEDDigitView.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = LEDDigitView.mm; sourceTree = "<group>"; };
 		4432262182A0EEE7B71F386F /* KiminoSettingsModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KiminoSettingsModelTests.swift; sourceTree = "<group>"; };
@@ -110,7 +109,6 @@
 				3BE07A29DE5CA8B01D24A475 /* Config */,
 				091813FEEB8F7A78821C58F1 /* kimino */,
 				595E20DA339C6660FCC0C490 /* KiminoTests */,
-				A34F1BE6731E2509FAA17468 /* Packages */,
 				1DA3ED40E14E021523E8BB80 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -121,14 +119,6 @@
 				4432262182A0EEE7B71F386F /* KiminoSettingsModelTests.swift */,
 			);
 			path = KiminoTests;
-			sourceTree = "<group>";
-		};
-		A34F1BE6731E2509FAA17468 /* Packages */ = {
-			isa = PBXGroup;
-			children = (
-				317280634206E59681D8F334 /* flowing-day-ui */,
-			);
-			name = Packages;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -199,7 +189,7 @@
 			mainGroup = 46FD434EF55AB5D64536BB55;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
-				5B0DA5C2F9593A2C94B80843 /* XCLocalSwiftPackageReference "../flowing-day-ui" */,
+				7A7B73C4814BAB286E60A7FA /* XCRemoteSwiftPackageReference "flowing-day-ui" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 1DA3ED40E14E021523E8BB80 /* Products */;
@@ -512,16 +502,21 @@
 		};
 /* End XCConfigurationList section */
 
-/* Begin XCLocalSwiftPackageReference section */
-		5B0DA5C2F9593A2C94B80843 /* XCLocalSwiftPackageReference "../flowing-day-ui" */ = {
-			isa = XCLocalSwiftPackageReference;
-			relativePath = "../flowing-day-ui";
+/* Begin XCRemoteSwiftPackageReference section */
+		7A7B73C4814BAB286E60A7FA /* XCRemoteSwiftPackageReference "flowing-day-ui" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/cocoa-xu/flowing-day-ui";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.1.0;
+			};
 		};
-/* End XCLocalSwiftPackageReference section */
+/* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
 		846465E8CAA37CFE431529CD /* FlowingDaySettings */ = {
 			isa = XCSwiftPackageProductDependency;
+			package = 7A7B73C4814BAB286E60A7FA /* XCRemoteSwiftPackageReference "flowing-day-ui" */;
 			productName = FlowingDaySettings;
 		};
 /* End XCSwiftPackageProductDependency section */

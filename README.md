@@ -12,7 +12,7 @@ xcodegen generate
 xcodebuild -project kimino.xcodeproj -scheme kimino test
 ```
 
-During FlowingDayUI development, clone
-[FlowingDayUI](https://github.com/cocoa-xu/flowing-day-ui) beside this repository. Copy
-`.kimino-signing.example.xcconfig` to `.kimino-signing.local.xcconfig` to select a
-local development team. The local file is ignored by Git.
+Kimino resolves [FlowingDayUI](https://github.com/cocoa-xu/flowing-day-ui) 1.1.0
+through Swift Package Manager. Copy `.kimino-signing.example.xcconfig` to
+`.kimino-signing.local.xcconfig` to select a local development team. The local
+file is ignored by Git.
