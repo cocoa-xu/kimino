@@ -3,6 +3,8 @@
 ## Screenshot
 ![screenshot](assets/kimino.jpg)
 
+![kimino-settings](assets/kimino-settings.png)
+
 ## Development
 
 Kimino uses [XcodeGen](https://github.com/yonaskolb/XcodeGen) to generate its Xcode project:
