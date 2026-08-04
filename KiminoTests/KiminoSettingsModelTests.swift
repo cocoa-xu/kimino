@@ -5,6 +5,12 @@ import XCTest
 
 @MainActor
 final class KiminoSettingsModelTests: XCTestCase {
+  func testSettingsAppearanceMapsToColorSchemes() {
+    XCTAssertNil(KiminoSettingsAppearance.system.colorScheme)
+    XCTAssertEqual(KiminoSettingsAppearance.light.colorScheme, .light)
+    XCTAssertEqual(KiminoSettingsAppearance.dark.colorScheme, .dark)
+  }
+
   func testReloadSelectsTheFirstClock() throws {
     let london = try XCTUnwrap(Clock(timezone: "Europe/London", color: .systemYellow))
     let tokyo = try XCTUnwrap(Clock(timezone: "Asia/Tokyo", color: .systemPink))
@@ -49,26 +55,26 @@ final class KiminoSettingsModelTests: XCTestCase {
     XCTAssertEqual(model.selectedClockID, model.clocks.first?.id)
   }
 
-    func testDraftCreatesAClockWithTheSelectedTimeZone() {
+  func testDraftCreatesAClockWithTheSelectedTimeZone() {
     let draft = ClockDraft(timezone: "Asia/Tokyo", color: .red)
 
     let clock = draft.makeClock()
 
-        XCTAssertEqual(clock.timezone, "Asia/Tokyo")
-    }
+    XCTAssertEqual(clock.timezone, "Asia/Tokyo")
+  }
 
-    func testClockArchiveRoundTrip() throws {
-        let clock = try XCTUnwrap(Clock(timezone: "Asia/Tokyo", color: .systemPink))
+  func testClockArchiveRoundTrip() throws {
+    let clock = try XCTUnwrap(Clock(timezone: "Asia/Tokyo", color: .systemPink))
 
-        let data = try XCTUnwrap(AppDelegate.archiveClocks(clocks: [clock]).first)
-        let unarchiver = try NSKeyedUnarchiver(forReadingFrom: data)
-        unarchiver.requiresSecureCoding = true
-        let decoded = try XCTUnwrap(
-            unarchiver.decodeObject(of: Clock.self, forKey: NSKeyedArchiveRootObjectKey)
-        )
-        unarchiver.finishDecoding()
+    let data = try XCTUnwrap(AppDelegate.archiveClocks(clocks: [clock]).first)
+    let unarchiver = try NSKeyedUnarchiver(forReadingFrom: data)
+    unarchiver.requiresSecureCoding = true
+    let decoded = try XCTUnwrap(
+      unarchiver.decodeObject(of: Clock.self, forKey: NSKeyedArchiveRootObjectKey)
+    )
+    unarchiver.finishDecoding()
 
-        XCTAssertEqual(decoded.timezone, "Asia/Tokyo")
-        XCTAssertEqual(decoded.color, NSColor.systemPink)
-    }
+    XCTAssertEqual(decoded.timezone, "Asia/Tokyo")
+    XCTAssertEqual(decoded.color, NSColor.systemPink)
+  }
 }

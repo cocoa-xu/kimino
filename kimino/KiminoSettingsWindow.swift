@@ -81,14 +81,30 @@ final class KiminoSettingsWindowController {
 }
 
 private enum KiminoSettingsPage: Hashable {
+  case general
   case clocks
   case about
+}
+
+enum KiminoSettingsAppearance: String {
+  case system
+  case light
+  case dark
+
+  var colorScheme: ColorScheme? {
+    switch self {
+    case .system: nil
+    case .light: .light
+    case .dark: .dark
+    }
+  }
 }
 
 struct KiminoSettingsView: View {
   @Environment(\.settingsWindowActions) private var windowActions
   @ObservedObject var model: KiminoSettingsModel
-  @State private var selection = KiminoSettingsPage.clocks
+  @State private var selection = KiminoSettingsPage.general
+  @AppStorage("settingsAppearance") private var appearance = KiminoSettingsAppearance.system
   let onSave: @MainActor ([Clock]) -> Void
 
   private let timezones = TimeZone.knownTimeZoneIdentifiers.map {
@@ -109,6 +125,14 @@ struct KiminoSettingsView: View {
           id: "primary",
           pages: [
             SettingsPage(
+              id: KiminoSettingsPage.general,
+              title: "General",
+              subtitle: "Settings window appearance",
+              icon: .system("gearshape")
+            ) {
+              generalPane
+            },
+            SettingsPage(
               id: KiminoSettingsPage.clocks,
               title: "Clocks",
               subtitle: "Time zones and display colors",
@@ -123,11 +147,12 @@ struct KiminoSettingsView: View {
               icon: .application
             ) {
               KiminoAboutPane(versionText: Self.versionText)
-            }
+            },
           ]
         )
       ]
     )
+    .preferredColorScheme(appearance.colorScheme)
   }
 
   private var kiminoAccent: SettingsAccent {
@@ -147,6 +172,25 @@ struct KiminoSettingsView: View {
     let version = info?["CFBundleShortVersionString"] as? String ?? "2.0.0"
     let build = info?["CFBundleVersion"] as? String ?? "1"
     return "Version \(version) (\(build))"
+  }
+
+  private var generalPane: some View {
+    SettingsPaneStack {
+      SettingsSection("Appearance") {
+        SettingsSegmentedRow(
+          symbol: "circle.lefthalf.filled",
+          title: "Color Scheme",
+          caption: "Choose how the settings window looks.",
+          controlWidth: 280,
+          selection: $appearance,
+          options: [
+            SettingsPopupOption(.system, label: "System"),
+            SettingsPopupOption(.light, label: "Light"),
+            SettingsPopupOption(.dark, label: "Dark"),
+          ]
+        )
+      }
+    }
   }
 
   private var clocksPane: some View {
