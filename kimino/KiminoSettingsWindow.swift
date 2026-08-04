@@ -82,6 +82,7 @@ final class KiminoSettingsWindowController {
 
 private enum KiminoSettingsPage: Hashable {
   case clocks
+  case about
 }
 
 struct KiminoSettingsView: View {
@@ -114,6 +115,14 @@ struct KiminoSettingsView: View {
               icon: .system("clock")
             ) {
               clocksPane
+            },
+            SettingsPage(
+              id: KiminoSettingsPage.about,
+              title: "About",
+              subtitle: "Version, credits, and licenses",
+              icon: .application
+            ) {
+              KiminoAboutPane(versionText: Self.versionText)
             }
           ]
         )
@@ -131,6 +140,13 @@ struct KiminoSettingsView: View {
   private var selectedClockIndex: Int? {
     guard let selectedClockID = model.selectedClockID else { return nil }
     return model.clocks.firstIndex { $0.id == selectedClockID }
+  }
+
+  private static var versionText: String {
+    let info = Bundle.main.infoDictionary
+    let version = info?["CFBundleShortVersionString"] as? String ?? "2.0.0"
+    let build = info?["CFBundleVersion"] as? String ?? "1"
+    return "Version \(version) (\(build))"
   }
 
   private var clocksPane: some View {
@@ -186,6 +202,61 @@ struct KiminoSettingsView: View {
       }
     }
   }
+}
+
+private struct KiminoAboutPane: View {
+  @Environment(\.settingsTypography) private var typography
+  let versionText: String
+
+  var body: some View {
+    SettingsPaneStack {
+      VStack(alignment: .leading, spacing: 4) {
+        Text("Kimino")
+          .font(typography.contentTitle.font)
+          .foregroundStyle(SettingsPalette.ink)
+        Text(versionText)
+          .font(typography.pageSubtitle.font)
+          .foregroundStyle(SettingsPalette.faint)
+        Text("A compact collection of clocks for the time zones you care about.")
+          .font(typography.body.font)
+          .foregroundStyle(SettingsPalette.muted)
+          .fixedSize(horizontal: false, vertical: true)
+          .padding(.top, 4)
+      }
+
+      SettingsSection("Acknowledgements") {
+        SettingsLinkRow(
+          symbol: "slider.horizontal.3",
+          title: "FlowingDayUI",
+          caption: "Reusable settings interface · Apache 2.0",
+          buttonTitle: "GitHub",
+          destination: Self.flowingDayUIURL,
+          help: "Open FlowingDayUI on GitHub"
+        )
+        SettingsRowSeparator(isIndented: true)
+        SettingsLinkRow(
+          symbol: "textformat.123",
+          title: "LEDTextLabel",
+          caption: "LED clock text rendering · Apache 2.0",
+          buttonTitle: "GitHub",
+          destination: Self.ledTextLabelURL,
+          help: "Open LEDTextLabel on GitHub"
+        )
+      }
+
+      Text("Copyright © 2019–2026 Cocoa")
+        .font(typography.pageSubtitle.font)
+        .foregroundStyle(SettingsPalette.faint)
+        .padding(.leading, 4)
+    }
+  }
+
+  private static let flowingDayUIURL = URL(
+    string: "https://github.com/cocoa-xu/flowing-day-ui"
+  )!
+  private static let ledTextLabelURL = URL(
+    string: "https://github.com/cocoa-xu/LEDTextLabel"
+  )!
 }
 
 private struct ClockList: View {
