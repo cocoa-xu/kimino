@@ -132,8 +132,8 @@ struct KiminoSettingsView: View {
 
   private var kiminoAccent: SettingsAccent {
     SettingsAccent(
-      fill: SettingsPalette.dynamic(light: 0xCC3678, dark: 0xE47AA8),
-      foreground: SettingsPalette.dynamic(light: 0x9E285B, dark: 0xF09CBD)
+      fill: SettingsPalette.dynamic(light: 0x1394F6, dark: 0x5BB5F7),
+      foreground: SettingsPalette.dynamic(light: 0x0871BD, dark: 0x82CAFF)
     )
   }
 
